@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-10 my-6">
+  <div class="mb-8 text-center">
+    <h1 class="text-3xl md:text-4xl font-bold text-roshna-700 dark:text-roshna-500 mb-3">الشروط والأحكام وسياسة الخصوصية</h1>
+    <p class="text-gray-500 dark:text-gray-400">منصة روشنـا (Roshna) — آخر تحديث: {{ '8 ديسمبر 2026' if lang == 'ar' else 'December 8, 2026' }}</p>
+  </div>
+
+  <div class="prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
+    {{ content|safe }}
+  </div>
+
+  <div class="mt-10 text-center">
+    <a href="/" class="inline-block bg-roshna-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-roshna-700 transition">العودة للرئيسية</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>روشنا | Roshna</title>
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#6B8E23">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        roshna: { 50: '#f4f7f0', 100: '#e3ebd9', 500: '#6B8E23', 600: '#55701b', 700: '#2F4F4F', 900: '#1a2e2e' },
+                        sand: { 100: '#F5F5DC', 200: '#E8E8C8' }
+                    },
+                    fontFamily: { sans: ['Tajawal', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-sand-100 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors duration-300 pb-20 md:pb-0">
+
+    <!-- Top Header -->
+    <header class="bg-roshna-700 text-white p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <a href="/" class="text-2xl font-bold flex items-center gap-2">
+                <span class="text-3xl">🌴</span> <span class="hidden md:inline">روشنا</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-roshna-600 transition" aria-label="تبديل الوضع الليلي">🌓</button>
+                <a href="/toggle_lang" class="text-sm font-bold border border-white px-2 py-1 rounded hover:bg-white hover:text-roshna-700 transition">
+                    {{ 'EN' if lang == 'ar' else 'عربي' }}
+                </a>
+                {% if session.get('user_id') %}
+                    <a href="/account" class="text-sm bg-roshna-500 px-3 py-1 rounded hover:bg-roshna-600 transition hidden md:inline-block">حسابي</a>
+                    <a href="/logout" class="text-sm bg-red-500 px-3 py-1 rounded hover:bg-red-600 transition">خروج</a>
+                {% else %}
+                    <a href="/auth" class="text-sm bg-roshna-500 px-3 py-1 rounded hover:bg-roshna-600 transition">دخول</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-6xl mx-auto mt-4 px-4">
+                {% for category, message in messages %}
+                    <div class="p-3 rounded-lg mb-2 {{ 'bg-green-100 text-green-800 border border-green-200' if category == 'success' else 'bg-red-100 text-red-800 border border-red-200' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto p-4 min-h-screen">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 bottom-nav z-50 flex justify-around items-center h-16 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+        <a href="/" class="flex flex-col items-center text-roshna-700 dark:text-roshna-500 text-xs hover:text-roshna-600 transition">
+            <span class="text-xl">🏠</span>
+            <span class="text-[10px] mt-0.5">الرئيسية</span>
+        </a>
+        <a href="/add_ad" class="flex flex-col items-center -mt-6">
+            <div class="bg-roshna-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg border-4 border-sand-100 dark:border-gray-900 text-2xl font-bold hover:bg-roshna-700 transition">+</div>
+            <span class="text-[10px] mt-1 font-bold">إضافة</span>
+        </a>
+        <a href="/account" class="flex flex-col items-center text-gray-500 dark:text-gray-400 text-xs hover:text-roshna-600 transition">
+            <span class="text-xl">👤</span>
+            <span class="text-[10px] mt-0.5">حسابي</span>
+        </a>
+    </nav>
+
+    <script>
+        // Dark Mode Logic
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/service-worker.js').then(function(registration) {
+                console.log('SW registered:', registration);
+            }).catch(function(error) {
+                console.log('SW registration failed:', error);
+            });
+        }
+    </script>
+</body>
+</html>

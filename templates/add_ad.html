@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg">
+    <h2 class="text-2xl font-bold mb-6 text-roshna-700 dark:text-roshna-500">إضافة إعلان جديد</h2>
+    <form method="POST" enctype="multipart/form-data" class="space-y-4">
+        <div>
+            <label class="block text-sm font-medium mb-1">عنوان الإعلان</label>
+            <input type="text" name="title" class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600" required>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">الفئة</label>
+                <select name="category_id" class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600" required>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}">{{ cat.name_ar }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">الموقع في بيشة</label>
+                <select name="location_id" class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600" required>
+                    {% for loc in locations %}
+                        <option value="{{ loc.id }}">{{ loc.name_ar }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">السعر (ر.س)</label>
+                <input type="number" name="price" class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">نوع الإعلان</label>
+                <select name="ad_type" class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600">
+                    <option value="sale">معروض للبيع</option>
+                    <option value="wanted">مطلوب للشراء</option>
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium mb-1">الوصف التفصيلي</label>
+            <textarea name="description" rows="4" class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600" required></textarea>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <input type="checkbox" name="has_delivery" id="delivery" class="w-5 h-5 text-roshna-600 rounded">
+            <label for="delivery" class="text-sm font-medium">متوفر توصيل داخل بيشة</label>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium mb-1">صور السلعة (بحد أقصى 4)</label>
+            <input type="file" name="images" multiple accept="image/*" class="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600" required>
+            <p class="text-xs text-gray-500 mt-1">سيتم ضغط الصور وتحسينها تلقائياً عبر السحابة.</p>
+        </div>
+
+        <button type="submit" class="w-full bg-roshna-600 text-white py-3 rounded-xl font-bold hover:bg-roshna-700 transition mt-4">نشر الإعلان الآن</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg mt-8">
+  <h2 class="text-2xl font-bold text-center mb-6 text-roshna-700 dark:text-roshna-500" id="tTitle">تسجيل الدخول</h2>
+  
+  <div class="flex mb-6 rounded-xl overflow-hidden border border-roshna-200 dark:border-gray-600 text-sm font-bold">
+    <button id="tabLogin" class="flex-1 py-2 bg-roshna-600 text-white transition">دخول</button>
+    <button id="tabReg" class="flex-1 py-2 bg-gray-100 dark:bg-gray-700 transition">حساب جديد</button>
+  </div>
+
+  <form method="POST" class="space-y-4">
+    <input type="hidden" name="action" id="actionInput" value="login">
+    
+    <div id="nameField" class="hidden">
+      <label class="block text-sm font-medium mb-1">الاسم الكامل</label>
+      <input type="text" name="name" class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600">
+    </div>
+    
+    <div>
+      <label class="block text-sm font-medium mb-1">رقم الجوال</label>
+      <input type="tel" name="phone" pattern="05[0-9]{8}" placeholder="05XXXXXXXX"
+             class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600" required>
+    </div>
+    
+    <div>
+      <label class="block text-sm font-medium mb-1">كلمة المرور</label>
+      <input type="password" name="password" minlength="6"
+             class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600" required>
+    </div>
+
+    <div id="ackBox" class="hidden bg-sand-100 dark:bg-gray-700 p-4 rounded-lg text-sm space-y-3 border border-roshna-200 dark:border-gray-600">
+      <label class="flex items-start gap-2 cursor-pointer">
+        <input type="checkbox" name="agree_commission" class="mt-1 w-4 h-4 text-roshna-600 rounded">
+        <span>أقرّ وأتعهد بأن عمولة التطبيق عند بيع أي سلعة أمانة ودَين في ذمتي مقداره (1%) من قيمة البيع النهائية، وألتزم بتحويلها ورفع إيصالها فور البيع.</span>
+      </label>
+      <label class="flex items-start gap-2 cursor-pointer">
+        <input type="checkbox" name="agree_terms" class="mt-1 w-4 h-4 text-roshna-600 rounded">
+        <span>أوافق على <a href="/terms" target="_blank" class="text-blue-500 underline">الشروط والأحكام</a> وسياسة الخصوصية وفق أنظمة المملكة (التجارة الإلكترونية، المعاملات المدنية، مكافحة الجرائم المعلوماتية، PDPL).</span>
+      </label>
+    </div>
+
+    <button type="submit" class="w-full bg-roshna-600 text-white py-3 rounded-xl font-bold hover:bg-roshna-700 transition" id="submitBtn">دخول</button>
+  </form>
+</div>
+
+<script>
+const tabLogin=document.getElementById('tabLogin'),tabReg=document.getElementById('tabReg');
+const action=document.getElementById('actionInput'),nameF=document.getElementById('nameField'),
+      ack=document.getElementById('ackBox'),title=document.getElementById('tTitle'),
+      submit=document.getElementById('submitBtn');
+function setMode(reg){
+  action.value=reg?'register':'login';
+  nameF.classList.toggle('hidden',!reg);
+  ack.classList.toggle('hidden',!reg);
+  nameF.querySelector('input').required=reg;
+  ack.querySelectorAll('input').forEach(c=>c.required=reg);
+  tabLogin.className=reg?'flex-1 py-2 bg-gray-100 dark:bg-gray-700 transition':'flex-1 py-2 bg-roshna-600 text-white transition';
+  tabReg.className=reg?'flex-1 py-2 bg-roshna-600 text-white transition':'flex-1 py-2 bg-gray-100 dark:bg-gray-700 transition';
+  title.textContent=reg?'إنشاء حساب جديد':'تسجيل الدخول';
+  submit.textContent=reg?'إنشاء الحساب':'دخول';
+}
+tabLogin.onclick=()=>setMode(false); tabReg.onclick=()=>setMode(true);
+</script>
+{% endblock %}

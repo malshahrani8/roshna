@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+  <h1 class="text-2xl font-bold">لوحة تحكم المسؤول</h1>
+  <div class="flex gap-3">
+    <a href="/admin/settings" class="text-sm bg-roshna-600 text-white px-4 py-2 rounded-lg hover:bg-roshna-700 transition">⚙️ إعدادات الموقع</a>
+    <a href="/" class="text-sm bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded">العودة للموقع</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border-l-4 border-blue-500">
+    <p class="text-gray-500 text-sm">إجمالي المستخدمين</p>
+    <p class="text-2xl font-bold">{{ stats.users }}</p>
+  </div>
+  <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border-l-4 border-green-500">
+    <p class="text-gray-500 text-sm">إعلانات نشطة</p>
+    <p class="text-2xl font-bold">{{ stats.active_ads }}</p>
+  </div>
+  <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border-l-4 border-yellow-500">
+    <p class="text-gray-500 text-sm">عمولات قيد المراجعة</p>
+    <p class="text-2xl font-bold">{{ stats.pending_commissions }}</p>
+  </div>
+  <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border-l-4 border-roshna-600">
+    <p class="text-gray-500 text-sm">إجمالي العمولات المحصلة</p>
+    <p class="text-2xl font-bold">{{ stats.total_commission_value }} ر.س</p>
+  </div>
+</div>
+
+<h2 class="text-xl font-bold mb-4">طلبات سداد العمولات الحديثة</h2>
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
+  <table class="w-full text-sm text-left">
+    <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-300">
+      <tr>
+        <th class="p-4">الرقم المرجعي</th>
+        <th class="p-4">البائع</th>
+        <th class="p-4">المبلغ</th>
+        <th class="p-4">العمولة (1%)</th>
+        <th class="p-4">الإيصال</th>
+        <th class="p-4">الحالة</th>
+        <th class="p-4">إجراء</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+      {% for tx in transactions %}
+      <tr>
+        <td class="p-4 font-mono">{{ tx.ref_number }}</td>
+        <td class="p-4">{{ tx.seller.name }}</td>
+        <td class="p-4">{{ tx.final_price }} ر.س</td>
+        <td class="p-4 font-bold text-roshna-600">{{ tx.commission_amount }} ر.س</td>
+        <td class="p-4">
+          {% if tx.receipt_url %}
+            <a href="{{ tx.receipt_url }}" target="_blank" class="text-blue-500 underline">معاينة</a>
+          {% else %}
+            <span class="text-gray-400">لم يرفع</span>
+          {% endif %}
+        </td>
+        <td class="p-4">
+          <span class="px-2 py-1 rounded text-xs {{ 'bg-yellow-100 text-yellow-800' if tx.status == 'pending' else 'bg-green-100 text-green-800' }}">
+            {{ 'قيد المراجعة' if tx.status == 'pending' else 'مؤكد' }}
+          </span>
+        </td>
+        <td class="p-4">
+          {% if tx.status == 'pending' %}
+            <a href="/admin/approve_tx/{{ tx.id }}" class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 text-xs">اعتماد ومنح الثقة</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="p-4 text-center text-gray-500">لا توجد معاملات حالياً</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

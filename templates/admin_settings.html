@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-6xl mx-auto my-6">
+  <div class="mb-6 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-roshna-700 dark:text-roshna-500">⚙️ إعدادات الموقع</h1>
+    <a href="/admin" class="text-sm bg-gray-200 dark:bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition">العودة للوحة التحكم</a>
+  </div>
+
+  <form method="POST" class="space-y-6">
+    <!-- محرر الشروط والأحكام -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+      <h2 class="text-2xl font-bold mb-4 text-roshna-700 dark:text-roshna-500">📄 الشروط والأحكام</h2>
+      <p class="text-sm text-gray-500 mb-3">يمكنك استخدام HTML لتنسيق النص. سيتم عرض المحتوى في صفحة /terms</p>
+      <textarea name="terms_content" rows="20" class="w-full p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg dark:bg-gray-700 font-mono text-sm" placeholder="<h2>الشروط والأحكام</h2><p>المحتوى هنا...</p>">{{ terms_content }}</textarea>
+    </div>
+
+    <!-- محرر سياسة الخصوصية -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+      <h2 class="text-2xl font-bold mb-4 text-roshna-700 dark:text-roshna-500">🔒 سياسة الخصوصية</h2>
+      <p class="text-sm text-gray-500 mb-3">يمكنك استخدام HTML لتنسيق النص.</p>
+      <textarea name="privacy_content" rows="15" class="w-full p-4 border-2 border-gray-200 dark:border-gray-600 rounded-lg dark:bg-gray-700 font-mono text-sm" placeholder="<h2>سياسة الخصوصية</h2><p>المحتوى هنا...</p>">{{ privacy_content }}</textarea>
+    </div>
+
+    <!-- أزرار الحفظ -->
+    <div class="flex gap-4">
+      <button type="submit" class="flex-1 bg-roshna-600 text-white py-4 rounded-xl font-bold hover:bg-roshna-700 transition text-lg">
+        💾 حفظ التغييرات
+      </button>
+      <a href="/terms" target="_blank" class="flex-1 bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition text-lg text-center">
+        👁️ معاينة الشروط
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6 my-6">
+  
+  <!-- معلومات الحساب -->
+  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+    <h2 class="text-2xl font-bold text-roshna-700 dark:text-roshna-500 mb-4">معلومات الحساب</h2>
+    <div class="space-y-3">
+      <div class="flex justify-between items-center p-3 bg-sand-100 dark:bg-gray-700 rounded-lg">
+        <span class="text-gray-600 dark:text-gray-300">الاسم:</span>
+        <span class="font-bold">{{ user.name }}</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-sand-100 dark:bg-gray-700 rounded-lg">
+        <span class="text-gray-600 dark:text-gray-300">رقم الجوال:</span>
+        <span class="font-bold">{{ user.phone }}</span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-sand-100 dark:bg-gray-700 rounded-lg">
+        <span class="text-gray-600 dark:text-gray-300">حالة الحساب:</span>
+        <span class="font-bold {% if user.is_trusted %}text-green-600{% else %}text-gray-500{% endif %}">
+          {{ '✅ بائع موثوق' if user.is_trusted else 'مستخدم جديد' }}
+        </span>
+      </div>
+      <div class="flex justify-between items-center p-3 bg-sand-100 dark:bg-gray-700 rounded-lg">
+        <span class="text-gray-600 dark:text-gray-300">تاريخ الانضمام:</span>
+        <span class="font-bold">{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'غير متاح' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- تغيير كلمة المرور -->
+  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+    <h2 class="text-2xl font-bold text-roshna-700 dark:text-roshna-500 mb-4">تغيير كلمة المرور</h2>
+    <form method="POST" action="/change_password" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">كلمة المرور الحالية</label>
+        <input type="password" name="current_password" required
+               class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+        <input type="password" name="new_password" minlength="6" required
+               class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">تأكيد كلمة المرور الجديدة</label>
+        <input type="password" name="confirm_password" minlength="6" required
+               class="w-full p-3 border rounded-lg dark:bg-gray-700 dark:border-gray-600">
+      </div>
+      <button type="submit" class="w-full bg-roshna-600 text-white py-3 rounded-xl font-bold hover:bg-roshna-700 transition">
+        تحديث كلمة المرور
+      </button>
+    </form>
+  </div>
+
+  <!-- إعلاناتي -->
+  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+    <h2 class="text-2xl font-bold text-roshna-700 dark:text-roshna-500 mb-4">إعلاناتي</h2>
+    {% if user.ads %}
+    <div class="space-y-3">
+      {% for ad in user.ads %}
+      <a href="/ad/{{ ad.id }}" class="flex items-center gap-4 p-3 bg-sand-100 dark:bg-gray-700 rounded-lg hover:bg-sand-200 dark:hover:bg-gray-600 transition">
+        <div class="w-16 h-16 bg-gray-200 dark:bg-gray-600 rounded overflow-hidden flex-shrink-0">
+          {% if ad.images %}
+            <img src="{{ ad.images.split(',')[0] }}" class="w-full h-full object-cover">
+          {% else %}
+            <div class="w-full h-full flex items-center justify-center text-gray-400 text-xs">لا صورة</div>
+          {% endif %}
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-bold truncate">{{ ad.title }}</h3>
+          <p class="text-roshna-600 dark:text-roshna-400 font-bold">{{ ad.price }} ر.س</p>
+        </div>
+        <span class="px-3 py-1 rounded text-xs font-bold {{ 'bg-green-100 text-green-800' if ad.status == 'active' else 'bg-red-100 text-red-800' }}">
+          {{ 'نشط' if ad.status == 'active' else 'تم البيع' }}
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-gray-500 text-center py-6">لم تنشر أي إعلانات بعد.</p>
+    <a href="/add_ad" class="block text-center bg-roshna-600 text-white py-3 rounded-xl font-bold hover:bg-roshna-700 transition mt-4">
+      نشر أول إعلان
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- حذف الحساب -->
+  <div class="bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-2xl p-6">
+    <h2 class="text-2xl font-bold text-red-700 dark:text-red-400 mb-3">⚠️ منطقة الخطر</h2>
+    <p class="text-gray-700 dark:text-gray-300 mb-4">
+      حذف الحساب إجراء <strong>نهائي ولا يمكن التراجع عنه</strong>. سيتم حذف جميع إعلاناتك ومعاملاتك وتقييماتك.
+    </p>
+    <form method="POST" action="/delete_account" onsubmit="return confirmDelete(event)" class="space-y-3">
+      <div>
+        <label class="block text-sm font-medium mb-1 text-red-700 dark:text-red-400">أدخل كلمة المرور للتأكيد</label>
+        <input type="password" name="password" required
+               class="w-full p-3 border-2 border-red-300 dark:border-red-700 rounded-lg dark:bg-gray-700"
+               placeholder="كلمة المرور الحالية">
+      </div>
+      <button type="submit" class="w-full bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-700 transition">
+        🗑️ حذف الحساب نهائياً
+      </button>
+    </form>
+  </div>
+
+  <!-- تسجيل الخروج -->
+  <div class="text-center">
+    <a href="/logout" class="inline-block bg-gray-500 text-white px-8 py-3 rounded-xl font-bold hover:bg-gray-600 transition">
+      تسجيل الخروج
+    </a>
+  </div>
+
+</div>
+
+<script>
+function confirmDelete(e) {
+  return confirm("⚠️ هل أنت متأكد من حذف حسابك نهائياً؟\n\nلا يمكن التراجع عن هذا الإجراء!");
+}
+</script>
+{% endblock %}

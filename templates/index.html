@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-roshna-700 dark:text-roshna-500 mb-2">
+        {{ 'أهلاً بك في روشنـا' if lang == 'ar' else 'Welcome to Roshna' }}
+    </h1>
+    <p class="text-gray-600 dark:text-gray-400">منصة البيع والشراء الأولى في محافظة بيشة</p>
+</div>
+
+<!-- Categories Scroll -->
+<div class="flex overflow-x-auto gap-3 pb-4 mb-6 scrollbar-hide">
+    {% for cat in categories %}
+        <span class="flex-shrink-0 bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-sm border border-gray-100 dark:border-gray-700 text-sm font-medium">
+            {{ cat.name_ar if lang == 'ar' else cat.name_en }}
+        </span>
+    {% endfor %}
+</div>
+
+<!-- Ads Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    {% for ad in ads %}
+    <a href="/ad/{{ ad.id }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition overflow-hidden border border-gray-100 dark:border-gray-700 group">
+        <div class="h-48 bg-gray-200 dark:bg-gray-700 relative overflow-hidden">
+            {% if ad.images %}
+                <img src="{{ ad.images.split(',')[0] }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" alt="{{ ad.title }}">
+            {% else %}
+                <div class="w-full h-full flex items-center justify-center text-gray-400">لا توجد صورة</div>
+            {% endif %}
+            {% if ad.status == 'sold' %}
+                <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
+                    <span class="bg-red-600 text-white px-4 py-1 rounded font-bold text-lg transform -rotate-12">تم البيع</span>
+                </div>
+            {% endif %}
+        </div>
+        <div class="p-4">
+            <h3 class="font-bold text-lg mb-1 truncate">{{ ad.title }}</h3>
+            <p class="text-roshna-600 dark:text-roshna-400 font-extrabold text-xl mb-2">{{ ad.price }} ر.س</p>
+            <div class="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
+                <span>📍 {{ ad.location.name_ar }}</span>
+                <span>{{ ad.created_at.strftime('%Y-%m-%d') }}</span>
+            </div>
+        </div>
+    </a>
+    {% else %}
+    <div class="col-span-full text-center py-10 text-gray-500">لا توجد إعلانات حالياً. كن أول من ينشر!</div>
+    {% endfor %}
+</div>
+{% endblock %}
